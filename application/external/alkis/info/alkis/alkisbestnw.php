@@ -42,7 +42,7 @@ $sql ="SELECT DISTINCT g.gml_id, g.bezirk, g.buchungsblattnummermitbuchstabenerw
 $sql.="b.gml_id, b.bezirk, b.bezeichnung AS beznam, "; // Bezirk
 $sql.="a.gml_id, a.land, a.bezeichnung, a.stelle, a.stellenart "; // Amtsgericht
 $sql.="FROM aaa_ogr.ax_buchungsblatt g ";
-$sql.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk b ON g.land=b.land AND g.bezirk=b.bezirk ";  // BBZ
+$sql.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk b ON g.land=b.land AND g.bezirk=b.bezirk AND substring(b.gml_id for 8) = substring(g.gml_id for 8) ";  // BBZ
 $sql.="LEFT JOIN aaa_ogr.ax_dienststelle a ON b.land = a.land AND b.gehoertzu_stelle = a.stelle ";
 $sql.="WHERE g.endet IS NULL AND b.endet IS NULL AND a.endet IS NULL AND g.gml_id= $1 ";
 $sql.="AND a.stellenart=1000;"; // Amtsgericht
@@ -213,7 +213,7 @@ while($row = pg_fetch_array($res)) {
             $sql ="SELECT DISTINCT b.gml_id, b.land, b.bezirk, b.buchungsblattnummermitbuchstabenerweiterung AS blatt, b.blattart, z.bezeichnung AS beznam ";
             $sql.="FROM aaa_ogr.ax_buchungsblatt b ";
             $sql.="JOIN aaa_ogr.ax_buchungsstelle s ON s.istbestandteilvon = b.gml_id ";
-            $sql.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk z ON z.bezirk = b.bezirk ";
+            $sql.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk z ON z.bezirk = b.bezirk AND substring(b.gml_id for 8) = substring(z.gml_id for 8) ";
             $sql.="WHERE b.endet IS NULL AND s.endet IS NULL AND z.endet IS NULL AND s.gml_id = $1 ";
             $sql.="ORDER BY b.land, b.bezirk, b.buchungsblattnummermitbuchstabenerweiterung;";
 			$v=array($gml_bsan);
@@ -354,10 +354,10 @@ if ($i == 0) {
     $sql.="FROM aaa_ogr.ax_buchungsstelle sb ";
     $sql.="JOIN aaa_ogr.ax_buchungsstelle sf ON sf.gml_id = ANY(sb.an) OR sf.gml_id = ANY(sb.zu) OR sf.gml_id = ANY(sb.durch) ";
     $sql.="JOIN aaa_ogr.ax_buchungsblatt bb ON sb.istbestandteilvon = bb.gml_id ";
-    $sql.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk bz ON bz.bezirk = bb.bezirk ";
+    $sql.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk bz ON bz.bezirk = bb.bezirk AND substring(bb.gml_id for 8) = substring(bz.gml_id for 8) ";
     $sql.="LEFT JOIN aaa_ogr.ax_dienststelle ag ON bz.land = ag.land AND bz.gehoertzu_stelle = ag.stelle ";
     $sql.="LEFT JOIN aaa_ogr.ax_buchungsart_buchungsstelle ba ON ba.wert = sb.buchungsart ";
-    $sql.="WHERE sb.endet IS NULL AND sf.endet IS NULL AND bb.endet IS NULL AND bz.endet IS NULL AND sf.istbestandteilvon = $1 ";
+    $sql.="WHERE sb.endet IS NULL AND sf.endet IS NULL AND bb.endet IS NULL AND bz.endet IS NULL AND ag.endet IS NULL AND sf.istbestandteilvon = $1 ";
     $sql.="ORDER BY bb.land, bb.bezirk, bb.buchungsblattnummermitbuchstabenerweiterung;";
 	$v = array($gmlid);
 	$resb = pg_prepare("", $sql);

@@ -177,8 +177,8 @@ if ($row = pg_fetch_array($res)) {
 	$sqlg.="g.bezirk, g.buchungsblattnummermitbuchstabenerweiterung as nr, g.blattart, b.bezeichnung AS beznam ";
     $sqlg.="FROM aaa_ogr.ax_namensnummer n ";
     $sqlg.="JOIN aaa_ogr.ax_buchungsblatt g ON g.gml_id = n.istbestandteilvon ";
-    $sqlg.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk b ON b.bezirk = g.bezirk AND b.land = g.land ";
-	$sqlg.="WHERE (CASE WHEN length(n.benennt) > 16 THEN substring(n.benennt from 4 for 16) ELSE benennt END) = $1 AND n.endet IS NULL AND g.endet IS NULL AND b.endet IS NULL ";
+    $sqlg.="LEFT JOIN aaa_ogr.ax_buchungsblattbezirk b ON b.bezirk = g.bezirk AND b.land = g.land AND substring(b.gml_id for 8) = substring(g.gml_id for 8) ";
+    $sqlg.="WHERE (CASE WHEN length(n.benennt) > 16 THEN substring(n.benennt from 4 for 16) ELSE benennt END) = $1 AND n.endet IS NULL AND g.endet IS NULL AND b.endet IS NULL ";
     $sqlg.="ORDER BY g.bezirk, g.buchungsblattnummermitbuchstabenerweiterung;";
 	// buchungsblatt... mal mit und mal ohne fuehrende Nullen, bringt die Sortierung durcheinander
 
